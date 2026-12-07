@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-color-scheme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dither-booth</title>
+    <meta
+      name="description"
+      content="A photo booth that turns your camera into a 1-bit dithered portrait, live in the browser."
+    />
+    <style>
+      :root {
+        --ink: light-dark(#000, #fff);
+        --paper: light-dark(#fff, #000);
+        color-scheme: light;
+      }
+      :root[data-color-scheme='dark'] {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px/1.5 ui-monospace,
+          'SF Mono',
+          Menlo,
+          monospace;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+        display: grid;
+        gap: 24px;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      h1 {
+        font-size: 1em;
+        font-weight: normal;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      a {
+        color: inherit;
+      }
+      #theme {
+        font: inherit;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--ink);
+        border-radius: 0;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      #theme:active {
+        background: var(--ink);
+        color: var(--paper);
+      }
+    </style>
+    <script type="module">
+      import './src/index.ts';
+      import './src/styles/booth.css';
+    </script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>dither-booth</h1>
+        <button id="theme" type="button" aria-pressed="false">Dark</button>
+      </header>
+      <p>A photo booth that turns you into a 1-bit portrait. It runs in your browser. Nothing is uploaded.</p>
+      <dither-booth></dither-booth>
+    </main>
+    <script>
+      const button = document.getElementById('theme');
+      button.addEventListener('click', () => {
+        const dark = document.documentElement.dataset.colorScheme !== 'dark';
+        document.documentElement.dataset.colorScheme = dark ? 'dark' : 'light';
+        button.textContent = dark ? 'Light' : 'Dark';
+        button.setAttribute('aria-pressed', String(dark));
+      });
+    </script>
+  </body>
+</html>

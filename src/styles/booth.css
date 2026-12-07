@@ -1,0 +1,283 @@
+/* dither-booth. Two colours only: --ink and --paper from the host page, black and white
+   when it has none. The picture itself is always white for light, black for dark.
+   The controls come from Effect UI's headless kit, which sets no styles; state shows
+   as data attributes such as [data-checked] and [data-dragging]. */
+dither-booth {
+  --db-ink: var(--ink, #000);
+  --db-paper: var(--paper, #fff);
+  display: block;
+  color: var(--db-ink);
+  container-type: inline-size;
+}
+
+dither-booth .db {
+  display: grid;
+  gap: 16px;
+}
+
+/* Stage */
+dither-booth .db-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--db-ink);
+  background: var(--db-paper);
+}
+/* A photo dragged anywhere over the booth. */
+dither-booth .db[data-drag-over] .db-stage {
+  outline: 2px dashed var(--db-ink);
+  outline-offset: 4px;
+}
+dither-booth .db-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+dither-booth .db-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+dither-booth .db-empty-title,
+dither-booth .db-hint {
+  margin: 0;
+}
+dither-booth .db-hint {
+  font-size: 0.8125em;
+}
+dither-booth .db-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Buttons: a 1px box; pressing inverts it. */
+dither-booth .db-button,
+dither-booth .db-segment,
+dither-booth .db-switch {
+  font: inherit;
+  color: var(--db-ink);
+  background: var(--db-paper);
+  border: 1px solid var(--db-ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+dither-booth .db-button {
+  padding: 6px 12px;
+}
+dither-booth .db-button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+dither-booth .db-button:active:not(:disabled) {
+  background: var(--db-ink);
+  color: var(--db-paper);
+}
+dither-booth .db-button:disabled,
+dither-booth .db-segment:disabled,
+dither-booth .db-switch:disabled {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+dither-booth .db-button:focus-visible,
+dither-booth .db-segment:focus-visible,
+dither-booth .db-switch:focus-visible,
+dither-booth .db-slider-thumb:has(:focus-visible) {
+  outline: 2px solid var(--db-ink);
+  outline-offset: 2px;
+}
+
+dither-booth .db-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+dither-booth .db-save {
+  margin-inline-start: auto;
+}
+
+/* Controls: label, control, value. */
+dither-booth .db-controls {
+  display: grid;
+  gap: 12px;
+}
+dither-booth .db-field {
+  display: grid;
+  grid-template-columns: 11ch minmax(0, 1fr) 6ch;
+  align-items: center;
+  gap: 12px;
+}
+dither-booth .db-label {
+  white-space: nowrap;
+}
+dither-booth .db-value {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slider: a 1px rail, a 3px filled part and a square thumb. The kit writes the positions
+   as --slider-indicator-start, --slider-indicator-size and --slider-thumb-position. */
+/* 24px tall to touch (11 + 3 + 11 with the border); 6px each side keeps the thumb inside at min and max. */
+dither-booth .db-slider-control {
+  padding: 11px 6px;
+  cursor: pointer;
+  touch-action: none;
+}
+dither-booth .db-slider-control[data-disabled] {
+  cursor: not-allowed;
+}
+dither-booth .db-slider-track {
+  position: relative;
+  height: 3px;
+  background: linear-gradient(var(--db-ink), var(--db-ink)) center / 100% 1px no-repeat;
+}
+dither-booth .db-slider-indicator {
+  position: absolute;
+  inset-block: 0;
+  left: var(--slider-indicator-start);
+  width: var(--slider-indicator-size);
+  background: var(--db-ink);
+}
+dither-booth .db-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--slider-thumb-position);
+  width: 12px;
+  height: 12px;
+  translate: -50% -50%;
+  background: var(--db-paper);
+  border: 1px solid var(--db-ink);
+  cursor: grab;
+}
+dither-booth .db-slider-thumb[data-dragging] {
+  background: var(--db-ink);
+  cursor: grabbing;
+}
+dither-booth .db-slider-thumb[data-disabled] {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* Pattern: one row of buttons; the picked one is inverted. */
+dither-booth .db-segmented {
+  display: inline-flex;
+  justify-self: start;
+  grid-column: span 2;
+}
+dither-booth .db-segment {
+  padding: 4px 10px;
+  user-select: none;
+}
+dither-booth .db-segment + .db-segment {
+  border-inline-start: 0;
+}
+dither-booth .db-segment:hover:not(:disabled, [data-checked]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+dither-booth .db-segment[data-checked] {
+  background: var(--db-ink);
+  color: var(--db-paper);
+}
+
+/* Switches */
+dither-booth .db-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+dither-booth .db-reset {
+  margin-inline-start: auto;
+}
+dither-booth .db-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+dither-booth .db-switch {
+  display: inline-block;
+  width: 32px;
+  height: 16px;
+  padding: 1px;
+}
+dither-booth .db-switch-thumb {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--db-ink);
+}
+dither-booth .db-switch[data-checked] {
+  background: var(--db-ink);
+}
+dither-booth .db-switch[data-checked] .db-switch-thumb {
+  margin-inline-start: 16px;
+  background: var(--db-paper);
+}
+
+/* Status line and frame rate */
+dither-booth .db-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.8125em;
+  min-height: 1.4em;
+}
+dither-booth .db-status {
+  margin: 0;
+}
+dither-booth .db-fps {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Narrow: portrait stage, full-width Save, labels above their controls. */
+@container (max-width: 520px) {
+  dither-booth .db-stage {
+    aspect-ratio: 3 / 4;
+  }
+  dither-booth .db-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  dither-booth .db-save {
+    grid-column: 1 / -1;
+    margin-inline-start: 0;
+  }
+  dither-booth .db-field {
+    grid-template-columns: minmax(0, 1fr) 6ch;
+  }
+  dither-booth .db-field > .db-label,
+  dither-booth .db-segmented {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Windows High Contrast and other forced colours: keep the picked pattern, the slider fill
+   and the switch state visible with the system's own colours. */
+@media (forced-colors: active) {
+  dither-booth .db-segment[data-checked],
+  dither-booth .db-switch[data-checked] {
+    background: Highlight;
+    color: HighlightText;
+  }
+  dither-booth .db-switch[data-checked] .db-switch-thumb {
+    background: HighlightText;
+  }
+  dither-booth .db-switch-thumb,
+  dither-booth .db-slider-indicator {
+    background: CanvasText;
+  }
+  dither-booth .db-slider-track {
+    background: linear-gradient(CanvasText, CanvasText) center / 100% 1px no-repeat;
+  }
+}

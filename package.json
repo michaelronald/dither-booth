@@ -1,0 +1,59 @@
+{
+  "name": "dither-booth",
+  "version": "0.1.0",
+  "description": "A photo booth that turns your camera into a 1-bit dithered portrait, live in the browser.",
+  "keywords": [
+    "1-bit",
+    "dithering",
+    "effect",
+    "web-component",
+    "webcam",
+    "webgl"
+  ],
+  "homepage": "https://github.com/michaelronald/dither-booth#readme",
+  "bugs": {
+    "url": "https://github.com/michaelronald/dither-booth/issues"
+  },
+  "license": "MIT",
+  "author": "Michael Ronald",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/michaelronald/dither-booth.git"
+  },
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./src/index.ts",
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./style.css": "./src/styles/booth.css"
+  },
+  "scripts": {
+    "dev": "vp dev",
+    "check": "vp check --deny-warnings",
+    "test": "vp test",
+    "test:unit": "vp test --project unit",
+    "test:browser": "vp test --project browser"
+  },
+  "dependencies": {
+    "@paper-design/shaders": "0.0.84",
+    "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "@effect/vitest": "4.2.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.65.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vite-plus": "1.9.0",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "bun@1.4.5"
+}
