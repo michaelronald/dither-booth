@@ -1,76 +1,94 @@
 # dither-booth
 
-A photo booth that turns your camera into a 1-bit dithered portrait, live in the browser.
+Dither Booth is a photo booth for the web browser. It changes a camera image or a photo into a 1-bit image. A 1-bit image has only two colours: black and white.
 
-- Start the camera, or drop or choose a photo (JPEG, PNG, WebP or GIF).
-- Pick a pattern (2×2, 4×4 or 8×8 Bayer, or noise). Set pixel size, contrast and brightness. Invert or mirror it.
-- Save the picture as a PNG with two colours only, pure black and pure white. The PNG is what you see, mirror included, scaled up with hard pixel edges to at least 1600 px wide.
+Dither Booth is a web component: `<dither-booth>`.
 
-Everything runs on your device. Nothing is uploaded. There is no server and no AI. The camera stops when you stop it, switch to a photo, hide the page, or leave it.
+## What it does
 
-## Use it on a page
+- It shows the live camera image as a 1-bit image.
+- It also changes a photo. Drop the photo on the booth, or choose the photo. The booth accepts JPEG, PNG, WebP and GIF files.
+- You can select the pattern: 2×2, 4×4 or 8×8 Bayer, or noise.
+- You can set the pixel size, the contrast and the brightness. You can also invert or mirror the image.
+- It saves the image as a PNG file. The file shows the same image as the screen, and it is at least 1600 pixels wide. The file has only black pixels and white pixels.
 
-`<dither-booth>` is a web component. It renders in the light DOM, so it takes the page's font, and the `--ink` and `--paper` colours when the page sets them. Without them it is black on white.
+## Privacy
 
-```sh
-bun add github:michaelronald/dither-booth#v0.1.0   # or npm install, pnpm add
-```
+- All work occurs on the device of the user. The booth does not send images to a server.
+- The booth has no server and no AI.
+- The camera stops when the user stops it, selects a photo, hides the page or closes the page.
 
-```html
-<dither-booth></dither-booth>
-<script type="module">
-  import 'dither-booth';
-  import 'dither-booth/style.css';
-</script>
-```
+## Use it on a web page
 
-The package ships its TypeScript source, so the page needs a bundler that compiles TypeScript, such as Vite or Astro.
+1. Install the package:
 
-## Browser support
+   ```sh
+   bun add github:michaelronald/dither-booth#v0.1.0
+   ```
 
-- WebGL2 and `requestVideoFrameCallback`. Current Chrome, Edge, Firefox and Safari have both. The tests run in Chromium only.
-- HTTPS (or `localhost`), because browsers only give camera access to secure pages.
-- A strict Content Security Policy must allow `blob:` in `img-src`, because a chosen photo opens from a local `blob:` URL.
+   You can also use `npm install` or `pnpm add`.
 
-The booth tells the visitor when the camera is blocked, missing or stopped, when a file is not a photo, and when the browser cannot draw.
+2. Add the element and the two imports to the page:
+
+   ```html
+   <dither-booth></dither-booth>
+   <script type="module">
+     import 'dither-booth';
+     import 'dither-booth/style.css';
+   </script>
+   ```
+
+The package contains TypeScript source files. Thus the page must use a bundler that compiles TypeScript, for example Vite or Astro.
+
+The booth uses the font of the page. It also uses the `--ink` and `--paper` colours of the page. If the page does not set these colours, the booth is black on white.
+
+## Requirements
+
+- The browser must support WebGL2 and `requestVideoFrameCallback`. Current versions of Chrome, Edge, Firefox and Safari support them. The tests use Chromium only.
+- The page must use HTTPS or `localhost`. Browsers give camera access only to secure pages.
+- If the page has a Content Security Policy, the policy must allow `blob:` in `img-src`. The booth opens a photo from a local `blob:` URL.
+
+The booth shows a message when the camera is blocked, missing or stopped. It also shows a message when a file is not a photo, and when the browser cannot draw the image.
 
 ## How it works
 
-| Part                                             | Does                                                                                                                                                                                                                                                                        |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Effect UI](https://github.com/Effect-TS/effect) | The state, as one typed Model with messages, and the controls, from its headless kit (`effect/ui/kit`): sliders, switches, the pattern picker and the photo drop zone. The camera runs in a Scope that closes when the element leaves the page, so the camera always stops. |
-| [Paper Shaders](https://shaders.paper.design)    | The dithering. Its image-dithering GLSL shader runs on the graphics card. `src/lib/shader.ts` adds contrast, brightness and mirror to it.                                                                                                                                   |
-| `src/lib/renderer.ts`                            | A small WebGL2 renderer. Paper's own renderer only takes still images, so this one also uploads each new camera frame.                                                                                                                                                      |
+| Part                                             | Function                                                                                                                                                                        |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Effect UI](https://github.com/Effect-TS/effect) | Holds the state in one typed model. Gives the controls from its headless kit (`effect/ui/kit`). Starts and stops the camera. The camera stops when the element leaves the page. |
+| [Paper Shaders](https://shaders.paper.design)    | Makes the 1-bit image. Its GLSL shader runs on the graphics card. `src/lib/shader.ts` adds contrast, brightness and mirror to the shader.                                       |
+| `src/lib/renderer.ts`                            | A small WebGL2 renderer. It sends each new camera frame to the shader. The renderer of Paper Shaders accepts only still images.                                                 |
 
-Effect UI is marked unstable, and Paper Shaders is before 1.0. Both are pinned to exact versions. `patchShader` throws if Paper's shader changes where the patch goes.
+Effect UI is not stable yet, and Paper Shaders is before version 1.0. Thus `package.json` pins both packages to exact versions. If Paper Shaders changes its shader, `patchShader` stops with an error.
 
-## Project layout
+## Project structure
 
 ```
 src/
-  index.ts          entry: defines <dither-booth>
-  components/       the Effect UI component
-  lib/              renderer, shader patch, settings
-  styles/           the stylesheet (exported as dither-booth/style.css)
+  index.ts          Entry. Defines the <dither-booth> element.
+  components/       The Effect UI component.
+  lib/              The renderer, the shader patch and the settings.
+  styles/           The stylesheet. The package exports it as dither-booth/style.css.
 tests/
-  unit/             Node: Effect UI Story and HtmlScene
-  browser/          headless Chromium with a fake camera
-  fixtures/         test images
-index.html          demo page
+  unit/             Unit tests in Node (Effect UI Story and HtmlScene).
+  browser/          Browser tests in headless Chromium with a fake camera.
+  fixtures/         Test images.
+index.html          The demo page.
 ```
 
-## Develop
+## Development
 
-You need [Bun](https://bun.sh) 1.4 or later, which installs packages, and Node 24 or later, which runs the tools. The toolchain is [Vite+](https://viteplus.dev), run from the project (no global install needed).
+You need [Bun](https://bun.sh) 1.4 or later to install packages. You need Node 24 or later to run the tools. The toolchain is [Vite+](https://viteplus.dev). It runs from the project, so you do not need a global installation.
 
 ```sh
 bun install
-bunx playwright install chromium   # once, for the browser tests
-bun run dev                       # demo page at http://localhost:5173
-bun run check                     # format (Oxfmt), lint (Oxlint) and type-check
-bun run test                      # unit tests in Node, browser tests in headless Chromium with a fake camera
+bunx playwright install chromium   # Do this one time, for the browser tests.
+bun run dev                       # Starts the demo page at http://localhost:5173
+bun run check                     # Formats (Oxfmt), lints (Oxlint) and checks types.
+bun run test                      # Runs the unit tests and the browser tests.
 ```
+
+The CI workflow on GitHub runs `bun run check` and `bun run test` for each push and each pull request.
 
 ## Licence
 
-MIT. Paper Shaders is Apache-2.0.
+MIT. Paper Shaders uses the Apache-2.0 licence.
